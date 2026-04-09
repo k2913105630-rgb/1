@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<div id="messages"></div>
+
+<input id="input">
+<button onclick="send()">发送</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBRs4pRLKBllGxvntfdiKR39gCdFU3zgAw",
+  authDomain: "kk-kk886.firebaseapp.com",
+  databaseURL: "https://kk-kk886-default-rtdb.firebaseio.com",
+  projectId: "kk-kk886"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const name = prompt("你的名字");
+
+// 发消息
+window.send = function() {
+  const text = document.getElementById("input").value;
+
+  push(ref(db, "messages"), {
+    text,
+    sender: name,
+    time: Date.now()
+  });
+};
+
+// 收消息（关键）
+onChildAdded(ref(db, "messages"), (data) => {
+  const msg = data.val();
+
+  const div = document.createElement("div");
+  div.innerText = msg.sender + ": " + msg.text;
+
+  document.getElementById("messages").appendChild(div);
+});
+</script>
+
+</body>
+</html>
